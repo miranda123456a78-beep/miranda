@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Restaurante</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <meta name="description" content="Sistema de gestión para restaurantes con control de mesas, inventario, pedidos y más">
+    <meta name="keywords" content="restaurante, gestión, mesas, inventario, pedidos, sistema">
+    <meta name="author" content="Alberto Miranda">
+    <meta name="robots" content="index, follow">
+</head>
+<body>
+    <div id="app">
+        <!-- Barra de navegación -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <h1>Sistema de Restaurante</h1>
+                <div class="menu-toggle" id="menu-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+            <div class="navbar-menu" id="navbar-menu">
+                <ul id="nav-menu">
+                    <!-- Los elementos de menú se cargarán dinámicamente según el rol del usuario -->
+                </ul>
+                <div class="user-info">
+                    <span id="user-name"></span>
+                    <button id="logout-btn" class="btn btn-orange"><i class="fas fa-sign-out-alt"></i> Salir</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Contenido principal -->
+        <main class="main-content">
+            <!-- Vista de inicio de sesión -->
+            <div id="login-view" class="view">
+                <div class="login-container">
+                    <h2>Iniciar Sesión</h2>
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Contraseña</label>
+                            <input type="password" id="password" required>
+                        </div>
+                        <button type="submit" class="btn btn-orange btn-block">Iniciar Sesión</button>
+                    </form>
+                    <div class="register-link">
+                        <p>¿No tienes cuenta? <a href="#" id="show-register">Regístrate aquí</a></p>
+                    </div>
+                </div>
+
+                <div class="register-container" style="display: none;">
+                    <h2>Registro de Usuario</h2>
+                    <form id="register-form">
+                        <div class="form-group">
+                            <label for="reg-email">Email</label>
+                            <input type="email" id="reg-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-password">Contraseña</label>
+                            <input type="password" id="reg-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-role">Rol</label>
+                            <select id="reg-role" required>
+                                <option value="admin">Administrador</option>
+                                <option value="cajero">Cajero</option>
+                                <option value="mesero">Mesero</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-orange btn-block">Registrarse</button>
+                    </form>
+                    <div class="login-link">
+                        <p>¿Ya tienes cuenta? <a href="#" id="show-login">Inicia sesión aquí</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vista de mesas -->
+            <div id="mesas-view" class="view" style="display: none;">
+                <div class="view-header">
+                    <h2>Gestión de Mesas</h2>
+                    <button id="refresh-mesas" class="btn btn-orange"><i class="fas fa-sync-alt"></i> Actualizar</button>
+                </div>
+                <div class="mesas-container" id="mesas-container">
+                    <!-- Las mesas se cargarán dinámicamente -->
+                </div>
+                <div id="mesa-detalle" class="mesa-detalle" style="display: none;">
+                    <div class="mesa-detalle-header">
+                        <h3 id="mesa-detalle-titulo"></h3>
+                        <button id="cerrar-detalle-mesa" class="btn btn-orange"><i class="fas fa-times"></i> Cerrar</button>
+                    </div>
+                    <div class="mesa-pedidos">
+                        <h4>Pedidos Actuales</h4>
+                        <div id="mesa-pedidos-lista"></div>
+                    </div>
+                    <div class="mesa-agregar-pedido">
+                        <h4>Agregar Producto</h4>
+                        <div class="form-group">
+                            <label for="producto-select">Producto</label>
+                            <select id="producto-select">
+                                <!-- Los productos se cargarán dinámicamente -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="cantidad-input">Cantidad</label>
+                            <input type="number" id="cantidad-input" min="1" value="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="notas-input">Notas</label>
+                            <textarea id="notas-input"></textarea>
+                        </div>
+                        <button id="agregar-pedido-btn" class="btn btn-orange">Agregar al Pedido</button>
+                    </div>
+                    <div class="mesa-acciones">
+                        <button id="cobrar-mesa-btn" class="btn btn-orange"><i class="fas fa-cash-register"></i> Cobrar</button>
+                        <button id="liberar-mesa-btn" class="btn btn-orange"><i class="fas fa-door-open"></i> Liberar Mesa</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vista de productos -->
+            <div id="productos-view" class="view" style="display: none;">
+            <div class="view-header">
+             <h2>Gestión de Productos</h2>
+            <div>
+            <button id="nuevo-producto-btn" class="btn btn-orange"><i class="fas fa-plus"></i> Nuevo Producto</button>
+        <!-- El botón de nueva categoría se agregará dinámicamente para administradores -->
+        <button id="nueva-categoria-btn" class="btn btn-orange" style="display: none;"><i class="fas fa-plus"></i> Nueva Categoría</button>
+        </div>
+    </div>
+    <div class="productos-container">
+        <div class="productos-filtros">
+            <div class="form-group">
+                <label for="categoria-filtro">Categoría</label>
+                <select id="categoria-filtro">
+                    <option value="">Todas las categorías</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="buscar-producto">Buscar</label>
+                <input type="text" id="buscar-producto" placeholder="Buscar producto...">
+            </div>
+        </div>
+        <div class="productos-lista" id="productos-lista">
+            <!-- Los productos se cargarán dinámicamente -->
+        </div>
+    </div>
+</div>
+
+            <!-- Vista de inventario -->
+            <div id="inventario-view" class="view" style="display: none;">
+                <div class="view-header">
+                    <h2>Gestión de Inventario</h2>
+                    <button id="nuevo-movimiento-btn" class="btn btn-orange"><i class="fas fa-plus"></i> Nuevo Movimiento</button>
+                </div>
+                <div class="inventario-container">
+                    <div class="inventario-lista" id="inventario-lista">
+                        <!-- El inventario se cargará dinámicamente -->
+                    </div>
+                </div>
+            </div>
+
+           <!-- Vista de reportes -->
+                    <div id="reportes-view" class="view" style="display: none;">
+                        <div class="view-header">
+                            <h2>Reportes</h2>
+                        </div>
+                        <div class="reportes-container">
+                            <div class="reportes-filtros">
+                                <div class="form-group">
+                                    <label for="reporte-tipo">Tipo de Reporte</label>
+                                    <select id="reporte-tipo">
+                                        <option value="">Seleccione un tipo</option>
+                                        <option value="ventas">Ventas</option>
+                                        <option value="ingresos">Ingresos</option>
+                                        <option value="egresos">Egresos</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="fecha-inicio">Fecha Inicio</label>
+                                    <input type="date" id="fecha-inicio">
+                                </div>
+                                <div class="form-group">
+                                    <label for="fecha-fin">Fecha Fin</label>
+                                    <input type="date" id="fecha-fin">
+                                </div>
+                                <button id="generar-reporte-btn" class="btn btn-orange">Generar Reporte</button>
+                            </div>
+                            <div class="reporte-resultados" id="reporte-resultados">
+                                <!-- Los resultados del reporte se mostrarán aquí -->
+                            </div>
+                        </div>
+                    </div>
+            <!-- Vista de cardex -->
+            <div id="cardex-view" class="view" style="display: none;">
+                <div class="view-header">
+                    <h2>Cardex de Productos</h2>
+                </div>
+                <div class="cardex-container">
+                    <div class="cardex-filtros">
+                        <div class="form-group">
+                            <label for="cardex-producto">Producto</label>
+                            <select id="cardex-producto">
+                                <!-- Los productos se cargarán dinámicamente -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="cardex-fecha-inicio">Fecha Inicio</label>
+                            <input type="date" id="cardex-fecha-inicio">
+                        </div>
+                        <div class="form-group">
+                            <label for="cardex-fecha-fin">Fecha Fin</label>
+                            <input type="date" id="cardex-fecha-fin">
+                        </div>
+                        <button id="generar-cardex-btn" class="btn btn-orange">Generar Cardex</button>
+                    </div>
+                    <div class="cardex-resultados" id="cardex-resultados">
+                        <!-- Los resultados del cardex se mostrarán aquí -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vista de caja -->
+            <div id="caja-view" class="view" style="display: none;">
+                <div class="view-header">
+                    <h2>Gestión de Caja</h2>
+                </div>
+                <div class="caja-container">
+                    <div class="caja-estado" id="caja-estado">
+                        <!-- El estado de la caja se mostrará aquí -->
+                    </div>
+                    <div class="caja-acciones">
+                        <button id="abrir-caja-btn" class="btn btn-orange"><i class="fas fa-lock-open"></i> Abrir Caja</button>
+                        <button id="cerrar-caja-btn" class="btn btn-orange"><i class="fas fa-lock"></i> Cerrar Caja</button>
+                        <button id="agregar-movimiento-caja-btn" class="btn btn-orange"><i class="fas fa-plus"></i> Agregar Movimiento</button>
+                    </div>
+                    <div class="caja-movimientos">
+                        <h3>Movimientos de Caja</h3>
+                        <div class="caja-movimientos-lista" id="caja-movimientos-lista">
+                            <!-- Los movimientos de caja se cargarán dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vista de usuarios -->
+            <div id="usuarios-view" class="view" style="display: none;">
+                <div class="view-header">
+                    <h2>Gestión de Usuarios</h2>
+                    <button id="nuevo-usuario-btn" class="btn btn-orange"><i class="fas fa-plus"></i> Nuevo Usuario</button>
+                </div>
+                <div class="usuarios-container">
+                    <div class="usuarios-lista" id="usuarios-lista">
+                        <!-- Los usuarios se cargarán dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Pie de página -->
+        <footer class="footer">
+            <p>Derechos reservados @Alberto Miranda 2025</p>
+        </footer>
+    </div>
+
+    <!-- Contenedor de notificaciones -->
+    <div id="notification-container" class="notification-container"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/mesas.js"></script>
+    <script src="js/productos.js"></script>
+    <script src="js/inventario.js"></script>
+    <script src="js/reportes.js"></script>
+    <script src="js/cardex.js"></script>
+    <script src="js/caja.js"></script>
+    <script src="js/usuarios.js"></script>
+</body>
+</html>
